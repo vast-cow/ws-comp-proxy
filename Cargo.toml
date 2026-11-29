@@ -1,0 +1,24 @@
+[package]
+name = "codex-ws-proxy"
+version = "0.0.1"
+edition = "2024"
+publish = false
+
+[dependencies]
+base64 = "0.22"
+bytes = "1"
+clap = { version = "4.5", features = ["derive"] }
+futures-util = { version = "0.3", features = ["sink"] }
+http-body-util = "0.1"
+hyper = { version = "1.11", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"] }
+url = "2"
+yawc = { version = "=0.5.0", features = ["zlib"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["io-util"] }
+
+[profile.release]
+lto = "thin"
+strip = "symbols"
