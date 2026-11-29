@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+    inputs:
+      use-release-lockfile:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: inputs.use-release-lockfile
+        uses: actions/download-artifact@v8
+        with:
+          name: release-lockfile
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: cargo +stable fmt --all -- --check
+      - run: |
+          if [[ ! -f Cargo.lock ]]; then cargo +stable generate-lockfile; fi
+          cargo +stable clippy --locked --all-targets -- -D warnings
+          cargo +stable test --locked
+      - run: node --test scripts/release.test.mjs

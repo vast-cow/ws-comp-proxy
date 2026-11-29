@@ -21,4 +21,4 @@ codex app-server --listen ws://127.0.0.1:4500
 codex-ws-proxy --listen 127.0.0.1:4501 --upstream ws://127.0.0.1:4500
 ```
 
-For browser connections, follow the [deployment guide](docs/deployment.md) to configure Origin validation and connect the WebUI via Nginx or Tailscale Serve. Run `codex-ws-proxy --help` for all options. See [settings and security](docs/deployment.md#settings-and-security) for defaults and trade-offs.
+For browser connections, follow the [deployment guide](docs/deployment.md) to configure Origin validation and connect the WebUI via Nginx or Tailscale Serve. Run `codex-ws-proxy --help` for all options. See [settings and security](docs/deployment.md#settings-and-security) for defaults and trade-offs and [releasing](docs/releasing.md) for the versioning and publication process.
