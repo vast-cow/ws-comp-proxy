@@ -311,3 +311,15 @@ async fn falls_back_without_deflate_and_can_disable_it_explicitly() {
     assert!(response.starts_with("HTTP/1.1 101 "));
     assert_eq!(response_header(&response, "sec-websocket-extensions"), None);
 }
+
+#[tokio::test]
+async fn invalid_text_gets_a_websocket_close() {
+    let proxy = start_proxy(mock_upstream(accept).await, &[]).await;
+    let mut socket = browser(proxy, true, false).await;
+    assert_eq!(next(&mut socket).await.as_str(), "upstream ready");
+
+    send(&mut socket, Frame::text(vec![0xff])).await;
+    let close = next(&mut socket).await;
+    assert_eq!(close.opcode(), OpCode::Close);
+    assert_eq!(close.close_code(), Some(CloseCode::Invalid));
+}

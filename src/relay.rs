@@ -57,6 +57,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Peer<S> {
 enum Event {
     Progress,
     Close(Frame),
+    InvalidText,
     ReadError(WebSocketError),
     WriteError,
 }
@@ -88,6 +89,7 @@ where
         OpCode::Close => return Poll::Ready(Event::Close(frame)),
         OpCode::Ping => source.replying = true,
         OpCode::Pong => {}
+        OpCode::Text if !frame.is_utf8() => return Poll::Ready(Event::InvalidText),
         _ => {
             // A fully flushed sink is ready; no application-level send queue is needed.
             if Pin::new(&mut destination.socket).start_send(frame).is_err() {
@@ -114,6 +116,16 @@ where
                 _ => CloseCode::Error,
             };
             Frame::close(code, [])
+        }
+        Event::InvalidText => {
+            let _ = timeout(CLOSE_TIMEOUT, async {
+                let _ = tokio::join!(
+                    source.socket.send(Frame::close(CloseCode::Invalid, [])),
+                    destination.close(Frame::close(CloseCode::Away, [])),
+                );
+            })
+            .await;
+            return;
         }
         Event::WriteError => {
             let _ = timeout(CLOSE_TIMEOUT, source.close(Frame::close(CloseCode::Away, []))).await;

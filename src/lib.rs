@@ -116,7 +116,6 @@ impl Config {
             .without_compression()
             .with_limits(limit, limit)
             .with_no_delay()
-            .with_utf8()
     }
 
     fn downstream_options(&self) -> Options {
